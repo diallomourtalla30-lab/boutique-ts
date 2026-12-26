@@ -1,6 +1,6 @@
 import { catalogue } from "./catalogue.ts";
 import { CODE_PROMO, ajouterAuPanier, changerQuantite, codeValide ,nombreArticles , quantiteDans , resumeCommande , retirerDuPanier} from "./panier.ts";
-import { estFiltreCategorie, estTri,filtrerProduits, formatPrix ,trierProduits } from "./outils.ts";
+import { estFiltreCategorie, estTri,filtrerProduits, formatPrix,panierVersTexte,texteVersPanier ,trierProduits } from "./outils.ts";
 import type { FiltreCategorie, LignePanier , Tri} from "./types.ts";
 
 
@@ -27,7 +27,25 @@ const sousTotalAffiche = trouver<HTMLElement>("sous-total");
 const remiseAffichee = trouver<HTMLElement>("remise");
 const livraisonAffichee = trouver<HTMLElement>("livraison");
 
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+
+function chargerPanier(): LignePanier[] {
+  try {
+    return texteVersPanier(localStorage.getItem(CLE_PANIER), catalogue);
+  } catch {
+    return [];
+  }
+}
+
+function sauvegarderPanier(): void {
+  try {
+    localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
+  } catch {
+    // stockage indisponible : on ignore
+  }
+}
+
+let panier: LignePanier[] = chargerPanier();
 let recherche = "";
 let filtre: FiltreCategorie = "toutes";
 let tri: Tri = "aucun";
@@ -131,7 +149,7 @@ function afficherPanier(): void {
   sousTotalAffiche.textContent = formatPrix(resume.sousTotal);
   remiseAffichee.textContent = formatPrix(resume.remise);
   livraisonAffichee.textContent = resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
-  total.textContent = formatPrix(resume.total);
+  // total.textContent = formatPrix(resume.total);
 }
 // function afficherPanier(): void {
 //   listePanier.replaceChildren();
@@ -154,6 +172,7 @@ function afficherPanier(): void {
 // }
 
 function afficher(): void {
+  sauvegarderPanier();
   afficherCatalogue();
   afficherPanier();
 }
