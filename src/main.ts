@@ -1,7 +1,9 @@
+import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { CODE_PROMO, ajouterAuPanier, changerQuantite, codeValide ,nombreArticles , quantiteDans , resumeCommande , retirerDuPanier} from "./panier.ts";
 import { estFiltreCategorie, estTri,filtrerProduits, formatPrix,panierVersTexte,texteVersPanier ,trierProduits } from "./outils.ts";
 import type { FiltreCategorie, LignePanier , Tri} from "./types.ts";
+
 
 
 

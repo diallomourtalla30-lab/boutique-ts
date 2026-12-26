@@ -1,4 +1,4 @@
-:root {
+/* :root {
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -293,4 +293,21 @@ code {
     right: 0;
     border-right-color: var(--border);
   }
+} */
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1rem;
+  background: #f6f4ef;
+  color: #222;
 }
+h1 { color: #1f6f43; }
+section { margin-bottom: 1.5rem; }
+input, select, button { padding: 0.5rem; font-size: 1rem; border-radius: 6px; border: 1px solid #bbb; }
+button { background: #1f6f43; color: white; cursor: pointer; border: none; }
+button:disabled { background: #bbb; cursor: not-allowed; }
+#catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+article { background: white; padding: 1rem; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+#lignes-panier { list-style: none; padding: 0; }
+#lignes-panier li { background: white; padding: 0.5rem; margin-bottom: 0.5rem; border-radius: 6px; }
