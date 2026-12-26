@@ -1,20 +1,77 @@
-function trouver<T extends HTMLElement>(selecteur: string): T {
-  const element = document.querySelector<T>(selecteur);
-  if (!element) throw new Error(`Élément ${selecteur} introuvable`);
-  return element;
+import { catalogue } from "./catalogue.ts";
+import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier.ts";
+import { estFiltreCategorie, filtrerProduits, formatPrix } from "./outils.ts";
+import type { FiltreCategorie, LignePanier } from "./types.ts";
+
+function trouver<T extends HTMLElement>(id: string): T {
+  const element = document.getElementById(id);
+  if (element === null) throw new Error(`Élément introuvable : ${id}`);
+  return element as T;
 }
 
-const app = trouver<HTMLDivElement>("#app");
-app.innerHTML = `
-  <input id="quantite" type="number" value="2" />
-  <button id="ajouter">Ajouter</button>
-  <p id="resultat"></p>
-`;
-const champ = trouver<HTMLInputElement>("#quantite");
-const bouton = trouver<HTMLButtonElement>("#ajouter");
-const resultat = trouver<HTMLParagraphElement>("#resultat");
+const champRecherche = trouver<HTMLInputElement>("recherche");
+const choixCategorie = trouver<HTMLSelectElement>("categorie");
+const zoneCatalogue = trouver<HTMLElement>("catalogue");
+const listePanier = trouver<HTMLUListElement>("lignes-panier");
+const compteur = trouver<HTMLElement>("compteur");
+const total = trouver<HTMLElement>("total");
 
-bouton.addEventListener("click", () => {
-  const total = Number(champ.value) * 25000;
-  resultat.textContent = `Total : ${total} F CFA`;
+let panier: LignePanier[] = [];
+let recherche = "";
+let filtre: FiltreCategorie = "toutes";
+
+function afficherCatalogue(): void {
+  zoneCatalogue.replaceChildren();
+  for (const produit of filtrerProduits(catalogue, recherche, filtre)) {
+    const carte = document.createElement("article");
+    const titre = document.createElement("h3");
+    titre.textContent = produit.nom;
+    const prix = document.createElement("p");
+    prix.textContent = formatPrix(produit.prix);
+    const bouton = document.createElement("button");
+    bouton.textContent = "Ajouter au panier";
+    bouton.addEventListener("click", () => {
+      panier = ajouterAuPanier(panier, produit);
+      afficher();
+    });
+    carte.append(titre, prix, bouton);
+    zoneCatalogue.append(carte);
+  }
+}
+
+function afficherPanier(): void {
+  listePanier.replaceChildren();
+  for (const ligne of panier) {
+    const item = document.createElement("li");
+    item.textContent = `${ligne.quantite} × ${ligne.produit.nom} — ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+    const retirer = document.createElement("button");
+    retirer.textContent = "Retirer";
+    retirer.addEventListener("click", () => {
+      panier = retirerDuPanier(panier, ligne.produit.id);
+      afficher();
+    });
+    item.append(retirer);
+    listePanier.append(item);
+  }
+  compteur.textContent = String(nombreArticles(panier));
+  total.textContent = formatPrix(totalPanier(panier));
+}
+
+function afficher(): void {
+  afficherCatalogue();
+  afficherPanier();
+}
+
+champRecherche.addEventListener("input", () => {
+  recherche = champRecherche.value;
+  afficher();
 });
+
+choixCategorie.addEventListener("change", () => {
+  if (estFiltreCategorie(choixCategorie.value)) {
+    filtre = choixCategorie.value;
+    afficher();
+  }
+});
+
+afficher();
