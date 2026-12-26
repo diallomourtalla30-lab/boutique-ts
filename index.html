@@ -29,6 +29,15 @@
       <p id="panier-vide">Votre panier est vide.</p>
 <ul id="lignes-panier"></ul>
 <button id="vider" type="button">Vider le panier</button>
+      <form id="form-promo">
+        <label for="code">Code promo</label>
+        <input id="code" type="text" />
+        <button type="submit">Appliquer</button>
+      </form>
+      <p id="message-promo"></p>
+      <p>Sous-total : <span id="sous-total">0 F</span></p>
+      <p>Remise : <span id="remise">0 F</span></p>
+      <p>Livraison : <span id="livraison">0 F</span></p>
       <p>Total : <span id="total">0 F</span></p>
     </section>
     <script type="module" src="/src/main.ts"></script>

@@ -1,5 +1,5 @@
 import { catalogue } from "./catalogue.ts";
-import { ajouterAuPanier, changerQuantite, nombreArticles,  quantiteDans ,retirerDuPanier, totalPanier } from "./panier.ts";
+import { CODE_PROMO, ajouterAuPanier, changerQuantite, codeValide ,nombreArticles , quantiteDans , resumeCommande , retirerDuPanier} from "./panier.ts";
 import { estFiltreCategorie, estTri,filtrerProduits, formatPrix ,trierProduits } from "./outils.ts";
 import type { FiltreCategorie, LignePanier , Tri} from "./types.ts";
 
@@ -17,15 +17,21 @@ const choixTri = trouver<HTMLSelectElement>("tri");
 const zoneCatalogue = trouver<HTMLElement>("catalogue");
 const listePanier = trouver<HTMLUListElement>("lignes-panier");
 const compteur = trouver<HTMLElement>("compteur");
-const total = trouver<HTMLElement>("total");
+// const total = trouver<HTMLElement>("total");
 const messageVide = trouver<HTMLElement>("panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("vider");
+const formPromo = trouver<HTMLFormElement>("form-promo");
+const champCode = trouver<HTMLInputElement>("code");
+const messagePromo = trouver<HTMLElement>("message-promo");
+const sousTotalAffiche = trouver<HTMLElement>("sous-total");
+const remiseAffichee = trouver<HTMLElement>("remise");
+const livraisonAffichee = trouver<HTMLElement>("livraison");
 
 let panier: LignePanier[] = [];
 let recherche = "";
 let filtre: FiltreCategorie = "toutes";
 let tri: Tri = "aucun";
-
+let codeApplique = "";
 
 function afficherCatalogue(): void {
   zoneCatalogue.replaceChildren();
@@ -121,7 +127,11 @@ function afficherPanier(): void {
   messageVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
   compteur.textContent = String(nombreArticles(panier));
-  total.textContent = formatPrix(totalPanier(panier));
+  const resume = resumeCommande(panier, codeApplique);
+  sousTotalAffiche.textContent = formatPrix(resume.sousTotal);
+  remiseAffichee.textContent = formatPrix(resume.remise);
+  livraisonAffichee.textContent = resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  total.textContent = formatPrix(resume.total);
 }
 // function afficherPanier(): void {
 //   listePanier.replaceChildren();
@@ -170,5 +180,16 @@ choixTri.addEventListener("change", () => {
     tri = choixTri.value;
     afficher();
   }
+});
+formPromo.addEventListener("submit", (evenement) => {
+  evenement.preventDefault();
+  if (codeValide(champCode.value)) {
+    codeApplique = champCode.value;
+    messagePromo.textContent = `Code ${CODE_PROMO} appliqué : 10% de remise.`;
+  } else {
+    codeApplique = "";
+    messagePromo.textContent = "Code inconnu.";
+  }
+  afficher();
 });
 afficher();

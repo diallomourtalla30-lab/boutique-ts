@@ -14,3 +14,9 @@ export type LignePanier = {
 };
 export type FiltreCategorie = Categorie | "toutes";
 export type Tri = "aucun" | "prix-croissant" | "prix-decroissant" | "nom";
+export type Resume = {
+  sousTotal: number;
+  remise: number;
+  livraison: number;
+  total: number;
+};
