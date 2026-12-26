@@ -13,3 +13,4 @@ export type LignePanier = {
   quantite: number;
 };
 export type FiltreCategorie = Categorie | "toutes";
+export type Tri = "aucun" | "prix-croissant" | "prix-decroissant" | "nom";

@@ -1,7 +1,7 @@
 import { catalogue } from "./catalogue.ts";
 import { ajouterAuPanier, changerQuantite, nombreArticles,  quantiteDans ,retirerDuPanier, totalPanier } from "./panier.ts";
-import { estFiltreCategorie, filtrerProduits, formatPrix } from "./outils.ts";
-import type { FiltreCategorie, LignePanier } from "./types.ts";
+import { estFiltreCategorie, estTri,filtrerProduits, formatPrix ,trierProduits } from "./outils.ts";
+import type { FiltreCategorie, LignePanier , Tri} from "./types.ts";
 
 
 
@@ -13,6 +13,7 @@ function trouver<T extends HTMLElement>(id: string): T {
 
 const champRecherche = trouver<HTMLInputElement>("recherche");
 const choixCategorie = trouver<HTMLSelectElement>("categorie");
+const choixTri = trouver<HTMLSelectElement>("tri");
 const zoneCatalogue = trouver<HTMLElement>("catalogue");
 const listePanier = trouver<HTMLUListElement>("lignes-panier");
 const compteur = trouver<HTMLElement>("compteur");
@@ -23,12 +24,12 @@ const boutonVider = trouver<HTMLButtonElement>("vider");
 let panier: LignePanier[] = [];
 let recherche = "";
 let filtre: FiltreCategorie = "toutes";
-
+let tri: Tri = "aucun";
 
 
 function afficherCatalogue(): void {
   zoneCatalogue.replaceChildren();
-  for (const produit of filtrerProduits(catalogue, recherche, filtre)) {
+  for (const produit of trierProduits(filtrerProduits(catalogue, recherche, filtre), tri)) {
     const reste = produit.stock - quantiteDans(panier, produit.id);
     const carte = document.createElement("article");
     const titre = document.createElement("h3");
@@ -80,7 +81,6 @@ function afficherCatalogue(): void {
 //     zoneCatalogue.append(carte);
 //   }
 // }
-
 
 function afficherPanier(): void {
   listePanier.replaceChildren();
@@ -162,6 +162,12 @@ choixCategorie.addEventListener("change", () => {
 boutonVider.addEventListener("click", () => {
   if (confirm("Vider le panier ?")) {
     panier = [];
+    afficher();
+  }
+});
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
     afficher();
   }
 });
