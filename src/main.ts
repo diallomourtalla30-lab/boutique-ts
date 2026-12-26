@@ -1,7 +1,8 @@
 import { catalogue } from "./catalogue.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, nombreArticles,  quantiteDans ,retirerDuPanier, totalPanier } from "./panier.ts";
 import { estFiltreCategorie, filtrerProduits, formatPrix } from "./outils.ts";
 import type { FiltreCategorie, LignePanier } from "./types.ts";
+
 
 function trouver<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -22,24 +23,62 @@ let panier: LignePanier[] = [];
 let recherche = "";
 let filtre: FiltreCategorie = "toutes";
 
+
+
 function afficherCatalogue(): void {
   zoneCatalogue.replaceChildren();
   for (const produit of filtrerProduits(catalogue, recherche, filtre)) {
+    const reste = produit.stock - quantiteDans(panier, produit.id);
     const carte = document.createElement("article");
     const titre = document.createElement("h3");
     titre.textContent = produit.nom;
     const prix = document.createElement("p");
     prix.textContent = formatPrix(produit.prix);
+    const ligneStock = document.createElement("p");
     const bouton = document.createElement("button");
-    bouton.textContent = "Ajouter au panier";
+
+    if (produit.stock === 0) {
+      ligneStock.textContent = "Rupture de stock";
+      bouton.textContent = "Épuisé";
+      bouton.disabled = true;
+    } else if (reste === 0) {
+      ligneStock.textContent = "Tout le stock est dans votre panier";
+      bouton.textContent = "Stock atteint";
+      bouton.disabled = true;
+    } else if (reste <= 3) {
+      ligneStock.textContent = `Plus que ${reste} disponible(s)`;
+      bouton.textContent = "Ajouter au panier";
+    } else {
+      ligneStock.textContent = `En stock : ${reste}`;
+      bouton.textContent = "Ajouter au panier";
+    }
+
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier, produit);
       afficher();
     });
-    carte.append(titre, prix, bouton);
+    carte.append(titre, prix, ligneStock, bouton);
     zoneCatalogue.append(carte);
   }
 }
+// function afficherCatalogue(): void {
+//   zoneCatalogue.replaceChildren();
+//   for (const produit of filtrerProduits(catalogue, recherche, filtre)) {
+//     const carte = document.createElement("article");
+//     const titre = document.createElement("h3");
+//     titre.textContent = produit.nom;
+//     const prix = document.createElement("p");
+//     prix.textContent = formatPrix(produit.prix);
+//     const bouton = document.createElement("button");
+//     bouton.textContent = "Ajouter au panier";
+//     bouton.addEventListener("click", () => {
+//       panier = ajouterAuPanier(panier, produit);
+//       afficher();
+//     });
+//     carte.append(titre, prix, bouton);
+//     zoneCatalogue.append(carte);
+//   }
+// }
 
 function afficherPanier(): void {
   listePanier.replaceChildren();
