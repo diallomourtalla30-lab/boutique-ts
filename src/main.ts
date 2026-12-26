@@ -10,7 +10,6 @@ app.innerHTML = `
   <button id="ajouter">Ajouter</button>
   <p id="resultat"></p>
 `;
-
 const champ = trouver<HTMLInputElement>("#quantite");
 const bouton = trouver<HTMLButtonElement>("#ajouter");
 const resultat = trouver<HTMLParagraphElement>("#resultat");
